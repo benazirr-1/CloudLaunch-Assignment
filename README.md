@@ -8,26 +8,27 @@ This repository contains the required assets and information for the CloudLaunch
 
 For the CloudLaunch website, I've used Amazon S3 to host a simple, public static site. Access to the site is read-only for anonymous users, while a dedicated IAM user manages private company documents in separate S3 buckets with strict access controls.
 
-  * **CloudLaunch S3 Static Site URL**:
-    (benazirelayo.com- i'll update this tomorrow)
+  **CloudLaunch S3 Static Site URL**:
+(http://cloudlaunch.site.s3-website.eu-north-1.amazonaws.com)
 
-  * **CloudFront URL**:
-    (benazirelayo.com- i'll update this tomorrow)
+ ### CloudFront Distribution
+As a bonus, I set up an Amazon CloudFront distribution in front of the cloudlaunch.site. This provides a global CDN for faster content delivery and enables HTTPS for secure connections. The distribution is configured to redirect all HTTP requests to HTTPS.
+  * **CloudFront URL**: (d1di7yx0pjla1y.cloudfront.net)
 
   * **IAM User Policy Document**:
-    The `cloudlaunch-user` was created with a custom IAM policy attached to it. This policy provides specific, least-privilege permissions, allowing the user to:
+    The `benazir.cloudlaunch` user was created with a custom IAM policy attached to it. This policy provides specific, least-privilege permissions, allowing the user to:
 
       * List all S3 buckets in the account.
-      * List and get objects from the `cloudlaunch-site-bucket`.
-      * List, get, and put objects in the `cloudlaunch-private-bucket`.
-      * List only the `cloudlaunch-visible-only-bucket` without accessing its contents.
+      * List and get objects from the `cloudlaunch`.
+      * List, get, and put objects in the `cloudlaunch.private` bucket.
+      * List only the `cloudlaunch.visibleonly` bucket, without accessing its contents.
       * View all VPC components.
 
     Here is the JSON policy document:
 
     ```json
     {
-      "Version": "2025-10-17",
+      "Version": "2022-10-17",
       "Statement": [
         {
           "Sid": "ListAllBuckets",
@@ -40,9 +41,9 @@ For the CloudLaunch website, I've used Amazon S3 to host a simple, public static
           "Effect": "Allow",
           "Action": "s3:ListBucket",
           "Resource": [
-            "arn:aws:s3:::cloudlaunch-site-bucket",
-            "arn:aws:s3:::cloudlaunch-private-bucket",
-            "arn:aws:s3:::cloudlaunch-visible-only-bucket"
+            "arn:aws:s3:::cloudlaunch.site",
+            "arn:aws:s3:::cloudlaunch.private",
+            "arn:aws:s3:::cloudlaunch.visibleonly"
           ]
         },
         {
@@ -52,13 +53,13 @@ For the CloudLaunch website, I've used Amazon S3 to host a simple, public static
             "s3:GetObject",
             "s3:PutObject"
           ],
-          "Resource": "arn:aws:s3:::cloudlaunch-private-bucket/*"
+          "Resource": "arn:aws:s3:::cloudlaunch.private/*"
         },
         {
           "Sid": "WebsiteBucketAccess",
           "Effect": "Allow",
           "Action": "s3:GetObject",
-          "Resource": "arn:aws:s3:::cloudlaunch-site-bucket/*"
+          "Resource": "arn:aws:s3:::cloudlaunch.site/*"
         },
         {
           "Sid": "VPCDashboardReadOnly",
@@ -95,11 +96,4 @@ A Virtual Private Cloud (VPC) was designed and provisioned to provide a secure a
 
 ### Credentials
 
-To evaluate the project, please use the following details:
-
-  * **AWS Console URL**: `https://(3664350703992).signin.aws.amazon.com/console`
-  * **AWS Account ID/Alias**: (3664350703992)
-  * **User Credentials**:
-      * **Username**: `cloudlaunch-user`
-      * **Access Key ID**: (664350703992)
-      * **Secret Access Key**: (664350703992)
+You can find credentials in the google doc attached to the submission form
